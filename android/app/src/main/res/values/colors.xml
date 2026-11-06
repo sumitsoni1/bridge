@@ -1,0 +1,18 @@
+<resources>
+    <!-- Palette from the app icon: navy, cream, gold. Dark-mode values in values-night/colors.xml. -->
+    <color name="bg">#FFF7F4EE</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="text">#FF0E1A2B</color>
+    <color name="text2">#FF5E6675</color>
+    <color name="line">#FFEAE4D9</color>
+    <color name="primary">#FF0E1A2B</color>
+    <color name="on_primary">#FFF3EDE2</color>
+    <color name="gold">#FFB8903F</color>
+    <color name="green">#FF1E9E57</color>
+    <color name="amber">#FFC98A00</color>
+    <color name="grey">#FF8A919C</color>
+    <color name="red">#FFD14343</color>
+    <color name="ripple">#1F0E1A2B</color>
+    <color name="hero">#FF0E1A2B</color>
+    <color name="launcher_bg">#FF0E1A2B</color>
+</resources>

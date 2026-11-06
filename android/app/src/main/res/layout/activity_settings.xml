@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="32dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/back_button"
+                style="@style/IconButton"
+                android:layout_marginStart="-12dp"
+                android:contentDescription="Back"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                style="@style/ScreenTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="Settings"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <!-- General -->
+        <TextView
+            style="@style/SectionTitle"
+            android:layout_marginTop="8dp"
+            android:text="General" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:id="@+id/row_active"
+                style="@style/Row">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_power" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="Bridge on" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="Stay connected to your Mac in the background" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/sw_active"
+                    style="@style/RowSwitch" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_screens"
+                style="@style/Row">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_image" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="Auto-send screenshots" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="New screenshots go straight to your Mac" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/sw_screens"
+                    style="@style/RowSwitch" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_receive"
+                style="@style/Row">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_download" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="Receive files from Mac" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="Saved to Downloads/Bridge" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/sw_receive"
+                    style="@style/RowSwitch" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Permissions -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Permissions" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:id="@+id/row_photos"
+                style="@style/Row">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_image" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="Photos" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="To notice new screenshots. Choose “Allow all”." />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/perm_photos"
+                    style="@style/RowValue" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_notif"
+                style="@style/Row">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_bell" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="Notifications" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="Transfer progress and received files" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/perm_notif"
+                    style="@style/RowValue" />
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_battery"
+                style="@style/Row">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_battery" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="Run in background" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="Battery → Unrestricted, so Android doesn't stop Bridge" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/perm_battery"
+                    style="@style/RowValue" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Paired Mac -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Paired Mac" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                style="@style/Row"
+                android:background="@null">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_laptop" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        android:id="@+id/paired_name"
+                        style="@style/RowTitle" />
+
+                    <TextView
+                        android:id="@+id/paired_detail"
+                        style="@style/RowSub" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_repair"
+                style="@style/Row"
+                android:minHeight="56dp">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_qr"
+                    android:tint="@color/gold" />
+
+                <TextView
+                    android:id="@+id/repair_text"
+                    style="@style/RowTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:textColor="@color/gold" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/unpair_divider"
+                style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_unpair"
+                style="@style/Row"
+                android:minHeight="56dp">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_unlink"
+                    android:tint="@color/red" />
+
+                <TextView
+                    style="@style/RowTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="Unpair this phone"
+                    android:textColor="@color/red" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Folders -->
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Where files go" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                style="@style/Row"
+                android:background="@null">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_laptop" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="On your Mac" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="Screenshots → ~/Desktop/Bridge/Screenshots\nFiles → ~/Desktop/Bridge/Files" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View style="@style/Divider" />
+
+            <LinearLayout
+                android:id="@+id/row_downloads"
+                style="@style/Row">
+
+                <ImageView
+                    style="@style/RowIcon"
+                    android:src="@drawable/ic_phone" />
+
+                <LinearLayout style="@style/RowTexts">
+
+                    <TextView
+                        style="@style/RowTitle"
+                        android:text="On this phone" />
+
+                    <TextView
+                        style="@style/RowSub"
+                        android:text="Files from the Mac → Downloads/Bridge" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron"
+                    android:tint="@color/text2" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/version"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.3"
+            android:textColor="@color/text2"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

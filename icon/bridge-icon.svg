@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Background -->
+  <rect x="0" y="0" width="120" height="120" rx="27" fill="#0E1A2B"/>
+  <!-- Inner border, 1.5 units from the edge -->
+  <rect x="1.5" y="1.5" width="117" height="117" rx="25.5" fill="none" stroke="#C9A45C" stroke-opacity="0.4" stroke-width="1"/>
+
+  <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Phone (26 × 46) + home bar -->
+    <g stroke="#F3EDE2">
+      <rect x="16" y="48" width="26" height="46" rx="6"/>
+      <line x1="26.5" y1="86.5" x2="31.5" y2="86.5"/>
+    </g>
+    <!-- Laptop screen (38 × 26) + base -->
+    <g stroke="#F3EDE2">
+      <rect x="60" y="58" width="38" height="26" rx="4"/>
+      <line x1="54" y1="93" x2="104" y2="93"/>
+    </g>
+    <!-- Transfer arc + open chevron -->
+    <g stroke="#C9A45C">
+      <path d="M29 40 C 29 18, 79 18, 79 50"/>
+      <path d="M71 43 L79 51 L87 43"/>
+    </g>
+  </g>
+</svg>

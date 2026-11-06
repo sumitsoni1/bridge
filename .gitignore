@@ -1,0 +1,30 @@
+# Signing material — never commit.
+*.keystore
+*.jks
+*.p12
+.env
+.env.*
+
+# OS / editor noise
+.DS_Store
+*.swp
+*.swo
+
+# Android build
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+
+# macOS / Swift build
+mac/build/
+mac/.build/
+mac/DerivedData/
+mac/*.xcworkspace/xcuserdata/
+mac/*.xcodeproj/xcuserdata/
+mac/*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Logs
+*.log

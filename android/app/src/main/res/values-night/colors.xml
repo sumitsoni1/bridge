@@ -1,0 +1,16 @@
+<resources>
+    <color name="bg">#FF0B1220</color>
+    <color name="surface">#FF152034</color>
+    <color name="text">#FFF3EDE2</color>
+    <color name="text2">#FF9BA5B4</color>
+    <color name="line">#FF243149</color>
+    <color name="primary">#FFC9A45C</color>
+    <color name="on_primary">#FF0E1A2B</color>
+    <color name="gold">#FFC9A45C</color>
+    <color name="green">#FF3CC47A</color>
+    <color name="amber">#FFF0B429</color>
+    <color name="grey">#FF7D8696</color>
+    <color name="red">#FFF07070</color>
+    <color name="ripple">#33F3EDE2</color>
+    <color name="hero">#FF1C2A42</color>
+</resources>
