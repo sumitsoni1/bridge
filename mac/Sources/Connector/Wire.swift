@@ -49,6 +49,7 @@ struct Header: Codable {
     var size: Int64?
     var device: String?
     var rport: Int?  // phone → Mac: port the phone accepts files on
+    var text: String?  // `type: "text"` carries its payload inline, no data frames
 }
 
 struct Reply: Codable {

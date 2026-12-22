@@ -1,0 +1,11 @@
+# Bridge for Windows. Pinned to a known-working major, loose on patch.
+#
+#   pip install -r requirements.txt
+#
+cryptography>=42,<53     # AES-256-GCM framing (wire.py)
+pystray>=0.19,<1         # system tray icon (tray.py)
+Pillow>=10,<12           # QR image + icon load (pairing.py, tray.py)
+qrcode>=7,<9             # QR code generation (pairing.py)
+zeroconf>=0.130,<1       # Bonjour _connector._tcp (bonjour.py)
+psutil>=5.9,<8           # IPv4 interface + broadcast discovery (netutil.py)
+winotify>=1.1,<2 ; sys_platform == "win32"   # desktop toasts (notifier.py)

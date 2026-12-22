@@ -1,7 +1,8 @@
 # Bridge
 
-Android phone ⇄ Mac over your own Wi-Fi or your phone's hotspot. No internet needed, no cloud,
-end-to-end encrypted. Current version: **1.2** (Android) / Mac app built from `mac/`.
+Android phone ⇄ desktop (Mac **or** Windows) over your own Wi-Fi or your phone's hotspot. No internet
+needed, no cloud, end-to-end encrypted. Current version: **1.2** (Android) / Mac app built from `mac/` /
+Windows app built from `windows/`. The **same APK pairs with either** — scan one QR to switch which.
 
 ## What it does
 | From → To | How | Lands in |
@@ -18,6 +19,9 @@ end-to-end encrypted. Current version: **1.2** (Android) / Mac app built from `m
 - **Android:** install `Bridge.apk` (release build, signed with the personal key — installs over older versions, no re-pairing).
 - **Mac:** unzip `Bridge-mac.zip` (or build it, below) → copy `Bridge.app` to /Applications → first launch **right-click → Open**
   (not Apple-signed). Allow "find devices on local network" and incoming connections if macOS asks.
+- **Windows:** double-click `windows/serve.bat` (needs Python 3.9+ on PATH — the first run installs a local venv in ~1 minute).
+  Or run the standalone `windows/dist/Bridge.exe` built via `windows/build.ps1`. Allow Bridge through the Windows Firewall
+  on first run. Full instructions in `windows/README.md`.
 
 ## First-time setup
 1. Mac: click the Bridge menu bar icon → turn **Receiving** on → a QR code appears.

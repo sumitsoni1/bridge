@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private let phone = PhoneLink()
     private var sendingStatus: String?
     private var pairing: PairingWindowController?
+    private var textSender: SendTextWindowController?
 
     private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let toggle = NSSwitch()
@@ -51,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         statusLine.isEnabled = false
         menu.addItem(statusLine)
         menu.addItem(.separator())
+        menu.addItem(item("Send Text to Phone…", #selector(sendTextToPhone)))
         menu.addItem(item("Send Files to Phone…", #selector(chooseFilesToSend)))
         menu.addItem(.separator())
         menu.addItem(item("Open Screenshots Folder", #selector(openScreenshots)))
@@ -144,6 +146,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     // MARK: Sending to the phone
+
+    @objc private func sendTextToPhone() {
+        let phoneName = pairedDevice ?? "phone"
+        guard pairedDevice != nil else {
+            notifier.post(title: "No phone paired", body: "Choose “Pair New Phone…” in the Bridge menu first.")
+            return
+        }
+        if textSender == nil {
+            textSender = SendTextWindowController(phoneName: phoneName) { [weak self] text in
+                self?.sendText(text)
+            }
+        }
+        textSender?.present()
+    }
+
+    private func sendText(_ text: String) {
+        let phoneName = pairedDevice ?? "phone"
+        sendingStatus = "Sending text to \(phoneName)…"
+        refreshUI()
+        phone.sendText(text) { [weak self] preview, error in
+            guard let self else { return }
+            self.sendingStatus = nil
+            self.refreshUI()
+            if let error {
+                self.notifier.post(title: "Couldn’t send text to \(phoneName)", body: error)
+            } else {
+                self.notifier.post(title: "Text sent to \(phoneName)", body: preview ?? "")
+            }
+        }
+    }
 
     @objc private func chooseFilesToSend() {
         let panel = NSOpenPanel()

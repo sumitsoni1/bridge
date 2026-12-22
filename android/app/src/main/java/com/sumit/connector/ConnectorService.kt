@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Context
@@ -45,7 +46,10 @@ class ConnectorService : Service(), Receiver.Listener {
     companion object {
         const val ACTION_SEND_FILES = "com.sumit.connector.SEND_FILES"
         const val ACTION_CHECK = "com.sumit.connector.CHECK"
+        const val ACTION_COPY_TEXT = "com.sumit.connector.COPY_TEXT"
         const val EXTRA_URIS = "uris"
+        const val EXTRA_TEXT = "text"
+        const val EXTRA_NOTIFICATION_ID = "nid"
         private const val TAG = "ConnectorService"
         private const val STATUS_ID = 1
         private const val TRANSFER_ID = 2
@@ -160,6 +164,15 @@ class ConnectorService : Service(), Receiver.Listener {
                 if (!uris.isNullOrEmpty()) worker.execute { sendFiles(uris) }
             }
             ACTION_CHECK -> check()
+            ACTION_COPY_TEXT -> {
+                val text = intent.getStringExtra(EXTRA_TEXT).orEmpty()
+                if (text.isNotEmpty()) {
+                    getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("Text from Mac", text))
+                }
+                val nid = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
+                if (nid >= 0) notifications.cancel(nid)
+            }
         }
         return START_STICKY
     }
@@ -390,6 +403,46 @@ class ConnectorService : Service(), Receiver.Listener {
             .setAutoCancel(true)
             .setTimeoutAfter(15_000)
             .build())
+    }
+
+    override fun onReceivedText(text: String, mac: String) {
+        // Copy immediately so tapping the notification body is "done".
+        getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(ClipData.newPlainText("Text from $mac", text))
+        val nid = RECEIVE_ID + text.hashCode().and(0xffff)
+
+        val preview = if (text.length <= 240) text else text.take(240) + "…"
+        val style = Notification.BigTextStyle().bigText(preview)
+
+        val copyIntent = Intent(this, ConnectorService::class.java)
+            .setAction(ACTION_COPY_TEXT)
+            .putExtra(EXTRA_TEXT, text)
+            .putExtra(EXTRA_NOTIFICATION_ID, nid)
+        val copyPending = PendingIntent.getService(this, nid, copyIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        val builder = Notification.Builder(this, CH_TRANSFER)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Text from $mac")
+            .setContentText(preview)
+            .setStyle(style)
+            .setContentIntent(copyPending)  // tapping body = Copy (clipboard is already set)
+            .setAutoCancel(true)
+            .addAction(Notification.Action.Builder(null, "Copy", copyPending).build())
+
+        urlIn(text)?.let { url ->
+            val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val openPending = PendingIntent.getActivity(this, nid + 1, view,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            builder.addAction(Notification.Action.Builder(null, "Open", openPending).build())
+        }
+        notifications.notify(nid, builder.build())
+    }
+
+    /** First http(s)://… URL in the text, if any. Used to show an "Open" action on the notification. */
+    private fun urlIn(text: String): String? {
+        val m = Regex("https?://\\S+").find(text) ?: return null
+        return m.value.trimEnd('.', ',', ';', ')', ']', '>', '"', '\'')
     }
 
     // endregion

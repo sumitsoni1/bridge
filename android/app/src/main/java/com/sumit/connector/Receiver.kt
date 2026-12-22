@@ -29,6 +29,7 @@ class Receiver(private val context: Context, private val listener: Listener) {
         fun onReceiveProgress(name: String, mac: String, bytes: Long, size: Long)
         fun onReceived(name: String, mac: String, uri: Uri, mime: String?)
         fun onReceiveFailed(name: String, mac: String, reason: String)
+        fun onReceivedText(text: String, mac: String)
     }
 
     @Volatile private var server: ServerSocket? = null
@@ -65,7 +66,11 @@ class Receiver(private val context: Context, private val listener: Listener) {
         val mac = header.optString("device").ifEmpty { p.macName }
         fun fail(error: String) { ch.writeJson(JSONObject().put("ok", false).put("error", error)); ch.flush() }
 
-        if (header.optString("type") != "file") return fail("unknown type")
+        when (header.optString("type")) {
+            "file" -> { /* fall through */ }
+            "text" -> { handleText(ch, header, mac); return }
+            else -> return fail("unknown type")
+        }
         val size = header.optLong("size", -1)
         if (size < 0) return fail("missing size")
         val name = safeName(header.optString("name"))
@@ -107,6 +112,17 @@ class Receiver(private val context: Context, private val listener: Listener) {
         ch.writeJson(JSONObject().put("ok", true).put("saved", saved))
         ch.flush()
         listener.onReceived(saved, mac, uri, mime)
+    }
+
+    private fun handleText(ch: Channel, header: JSONObject, mac: String) {
+        val text = header.optString("text")
+        if (text.isEmpty()) {
+            ch.writeJson(JSONObject().put("ok", false).put("error", "missing text")); ch.flush(); return
+        }
+        listener.onReceivedText(text, mac)
+        // Echo the first 40 chars back as `saved` so the Mac can show it in its toast.
+        ch.writeJson(JSONObject().put("ok", true).put("saved", text.take(40)))
+        ch.flush()
     }
 
     private fun safeName(raw: String): String {

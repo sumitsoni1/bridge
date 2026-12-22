@@ -32,10 +32,11 @@ Max frame length: 1 MiB.
 
 ## Messages
 1. Phone frame 0 — header JSON:
-   `{"type":"ping"|"pair"|"screenshot"|"file","name":"x.png","size":1234,"device":"Pixel 8","rport":53119}`
+   `{"type":"ping"|"pair"|"screenshot"|"file"|"text","name":"x.png","size":1234,"device":"Pixel 8","rport":53119,"text":"..."}`
    `rport` = port the phone accepts files on. The Mac remembers it with the address the (authenticated)
    connection came from; that is where Mac → phone transfers go.
 2. For `screenshot`/`file`: data frames (≤ 256 KiB plaintext each) until `size` bytes sent.
+   `text` is header-only (payload inline in `text`, no data frames); the header still fits in one 1 MiB frame.
 3. Mac frame 0 — reply JSON: `{"ok":true,"mac":"<Mac name>","saved":"x.png"}` or `{"ok":false,"error":"..."}`
 
 Mac saves screenshots to `~/Desktop/Bridge/Screenshots`, everything else to `~/Desktop/Bridge/Files`.
@@ -43,8 +44,10 @@ Mac saves screenshots to `~/Desktop/Bridge/Screenshots`, everything else to `~/D
 ## Mac → phone
 Same handshake and frames with the roles swapped: the Mac connects to the phone's `rport`, the phone sends
 the hello + challenge, and `dir` keeps its physical meaning (Mac→phone frames use `0x01`, phone→Mac `0x00`).
-1. Mac frame 0 — header JSON: `{"type":"file","name":"app.apk","size":1234,"device":"<Mac name>"}`
-2. Data frames (≤ 256 KiB plaintext each) until `size` bytes sent.
-3. Phone frame 0 — reply JSON: `{"ok":true,"saved":"app.apk"}` or `{"ok":false,"error":"..."}`
+1. Mac frame 0 — header JSON: `{"type":"file"|"text","name":"app.apk","size":1234,"device":"<Mac name>","text":"..."}`
+2. For `file`: data frames (≤ 256 KiB plaintext each) until `size` bytes sent.
+   `text` is header-only (no data frames). The phone writes it to the Android clipboard and shows a notification.
+3. Phone frame 0 — reply JSON: `{"ok":true,"saved":"app.apk"}` or `{"ok":false,"error":"..."}` (`saved` is the first
+   ~40 chars of the text for `text` sends, for the Mac's confirmation toast).
 
 The phone saves any file type to `Downloads/Bridge` (MediaStore renames on name clashes).

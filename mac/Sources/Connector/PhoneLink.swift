@@ -47,6 +47,47 @@ final class PhoneLink {
         }
     }
 
+    /// Sends a plain-text snippet to the phone on a background queue. `completion` is called on main
+    /// with the first ~40 chars the phone echoed back (for the Mac toast), or nil + the error.
+    func sendText(_ text: String, completion: @escaping (String?, String?) -> Void) {
+        queue.async {
+            let cfg = Config.shared.data
+            guard let host = cfg.phoneHost else {
+                DispatchQueue.main.async { completion(nil, LinkError.unknownPhone.localizedDescription) }
+                return
+            }
+            let port = UInt16(clamping: cfg.phonePort ?? Int(Wire.phonePort))
+            do {
+                let preview = try self.sendText(text, host: host, port: port, key: Config.shared.symmetricKey)
+                DispatchQueue.main.async { completion(preview, nil) }
+            } catch {
+                DispatchQueue.main.async { completion(nil, error.localizedDescription) }
+            }
+        }
+    }
+
+    private func sendText(_ text: String, host: String, port: UInt16, key: SymmetricKey) throws -> String {
+        let c = try BlockingConnection(host: host, port: port, timeout: 3)
+        defer { c.close() }
+        let hello = try c.read(21)
+        guard hello.prefix(4) == Wire.magic, hello[4] == Wire.version else { throw LinkError.notBridge }
+        let challenge = Data(hello.suffix(16))
+
+        let header = Header(type: "text", name: nil, size: nil, device: macName, rport: nil, text: text)
+        let plain = try JSONEncoder().encode(header)
+        // Header frame must fit in one frame (1 MiB with overhead). Cap text generously below that.
+        guard plain.count <= Wire.maxFrame - 1024 else { throw LinkError.textTooLong }
+        try c.write(Wire.seal(plain, key: key, aad: Wire.aad(dir: Wire.dirToPhone, seq: 0, challenge: challenge)))
+
+        let lenBytes = try c.read(4)
+        let len = Int(lenBytes.reduce(UInt32(0)) { $0 << 8 | UInt32($1) })
+        guard len >= 28, len <= Wire.maxFrame else { throw LinkError.badReply }
+        let replyPlain = try Wire.open(c.read(len), key: key, aad: Wire.aad(dir: Wire.dirToMac, seq: 0, challenge: challenge))
+        let reply = try JSONDecoder().decode(Reply.self, from: replyPlain)
+        guard reply.ok else { throw LinkError.refused(reply.error ?? "phone refused the text") }
+        return reply.saved ?? String(text.prefix(40))
+    }
+
     /// Returns the name the phone saved the file under.
     private func sendOne(_ url: URL, host: String, port: UInt16, key: SymmetricKey,
                          onProgress: (Int64, Int64) -> Void) throws -> String {
@@ -89,7 +130,7 @@ final class PhoneLink {
 }
 
 enum LinkError: LocalizedError {
-    case unknownPhone, unreachable, timeout, closed, notBridge, notAFile, fileChanged, badReply
+    case unknownPhone, unreachable, timeout, closed, notBridge, notAFile, fileChanged, badReply, textTooLong
     case refused(String)
 
     var errorDescription: String? {
@@ -102,6 +143,7 @@ enum LinkError: LocalizedError {
         case .notAFile: return "Folders can't be sent — zip it first."
         case .fileChanged: return "The file changed while it was being sent."
         case .badReply: return "The phone sent a bad reply."
+        case .textTooLong: return "That text is too long to send in one message."
         case .refused(let why): return why
         }
     }

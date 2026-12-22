@@ -1,15 +1,22 @@
 # Bridge — developer notes
 
-Two-way file transfer between one Android phone and one Mac on the local network (same Wi-Fi or the phone's
-hotspot). No internet, no cloud, no third-party servers. User docs: README.md. Wire format: PROTOCOL.md
-(keep it in sync with any protocol change). Not a git repo.
+Two-way file transfer between one Android phone and one desktop (Mac **or** Windows) on the local network
+(same Wi-Fi or the phone's hotspot). No internet, no cloud, no third-party servers. User docs: README.md.
+Wire format: PROTOCOL.md (keep it in sync with any protocol change). Not a git repo.
 
 Internal name is "Connector" (package `com.sumit.connector`, bundle id `com.sumit.connector`, config dir
-`~/Library/Application Support/Connector`, protocol magic `CNCT`, Bonjour `_connector._tcp`). Product name is
-"Bridge". Don't rename the internals: it would break pairing and updates for the installed apps.
+`~/Library/Application Support/Connector` on Mac / `%APPDATA%\Connector` on Windows, protocol magic `CNCT`,
+Bonjour `_connector._tcp`). Product name is "Bridge". Don't rename the internals: it would break pairing and
+updates for the installed apps.
+
+**Peers:** `mac/` (Swift, menu bar) and `windows/` (Python, system tray) implement the same protocol. The
+Android APK is unaware of which it is paired with — the QR's `key` is the only thing that decides. One phone
+holds **one** pairing at a time; re-scanning switches which desktop it's connected to.
 
 ## Layout
 ```
+windows/                 Python system-tray app. Same protocol as the Mac. Entry point bridge.py; launcher
+  serve.bat (installs a venv on first run); standalone .exe via build.ps1. See windows/CLAUDE.md.
 mac/Sources/Connector/   Swift menu-bar app (AppKit, no Xcode project; built with plain swiftc by mac/build.sh)
   AppDelegate.swift      menu, Receiving switch, pairing window, Send Files to Phone…, drag-onto-icon, Open With
   Server.swift           TCP 53117 listener (phone → Mac); also records the phone's address (rememberPhone)
